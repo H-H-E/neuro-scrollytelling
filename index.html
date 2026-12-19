@@ -39,7 +39,7 @@
 <!-- ============ SCENE I: THE NEURON ============ -->
 <section class="scene" id="neuron" aria-labelledby="neuron-h">
   <div class="plate-wrap">
-    <figure class="plate" id="plateNeuron" data-plate="neuron">
+    <figure class="plate" id="plateNeuron" data-plate="neuron" data-caption="Plate I · The neuron, in watercolor and ink">
       <div class="plate-canvas"></div>
       <svg class="plate-fallback" viewBox="0 0 640 400" role="img" aria-label="Fallback diagram: a neuron with branching dendrites, a rounded cell body, a long axon, and a synaptic terminal approaching a second cell.">
         <ellipse cx="255" cy="205" rx="52" ry="42" fill="#e8b98a" stroke="#7a4d26" stroke-width="3"/>
@@ -50,10 +50,10 @@
         <circle cx="505" cy="230" r="4" fill="#3d5aa9"/><circle cx="516" cy="222" r="3.5" fill="#3d5aa9"/><circle cx="510" cy="213" r="3" fill="#3d5aa9"/>
       </svg>
       <div class="labels" aria-hidden="true">
-        <button class="label-dot" style="left:16%;top:6%"   data-target="lbl-dendrites"></button>
-        <button class="label-dot" style="left:40%;top:46%"  data-target="lbl-soma"></button>
-        <button class="label-dot" style="left:60%;top:38%"  data-target="lbl-axon"></button>
-        <button class="label-dot" style="left:84%;top:38%"  data-target="lbl-synapse"></button>
+        <button class="label-dot" data-n="1" style="left:16%;top:6%"   data-target="lbl-dendrites"></button>
+        <button class="label-dot" data-n="1" style="left:40%;top:46%"  data-target="lbl-soma"></button>
+        <button class="label-dot" data-n="1" style="left:60%;top:38%"  data-target="lbl-axon"></button>
+        <button class="label-dot" data-n="1" style="left:84%;top:38%"  data-target="lbl-synapse"></button>
       </div>
     </figure>
     <div class="label-texts">
@@ -135,7 +135,7 @@
 <!-- ============ SCENE IV: SYNAPTIC INTEGRATION ============ -->
 <section class="scene" id="integration" aria-labelledby="integration-h">
   <div class="plate-wrap">
-    <figure class="plate" id="plateIntegration" data-plate="integration">
+    <figure class="plate" id="plateIntegration" data-plate="integration" data-caption="Plate IV · Two voices at one synapse">
       <div class="plate-canvas"></div>
       <svg class="plate-fallback" viewBox="0 0 460 300" role="img" aria-label="Fallback diagram: a green excitatory neuron and a red inhibitory neuron each sending an axon to a blue postsynaptic neuron, with round terminal boutons at the contact points.">
         <ellipse cx="90" cy="60" rx="36" ry="30" class="cell green"/>
@@ -198,7 +198,7 @@
 <!-- ============ SCENE VI: REFLEX ============ -->
 <section class="scene" id="reflex" aria-labelledby="reflex-h">
   <div class="plate-wrap">
-    <figure class="plate" id="plateReflex" data-plate="reflex">
+    <figure class="plate" id="plateReflex" data-plate="reflex" data-caption="Plate VI · The stretch reflex arc">
       <div class="plate-canvas"></div>
       <svg class="plate-fallback" viewBox="0 0 460 340" role="img" aria-label="Fallback diagram of the stretch reflex: a vertical spinal cord on the left; a descending sensory branch splitting into an excitatory branch to an extensor motor neuron and a branch through an inhibitory interneuron; a thigh and lower leg with hatched muscle and an orange dot at the knee; a hammer head near the knee; and an efferent line returning to the muscle.">
         <path d="M60 40 C74 120 66 210 80 300" stroke="#7a5f3a" stroke-width="10" fill="none" stroke-linecap="round"/>

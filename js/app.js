@@ -25,7 +25,7 @@
     return node("path", { d: d, fill: fill || "none", stroke: stroke, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": dash || "none" });
   }
   function label(x, y, str, anchor, color) {
-    return node("text", { x: x, y: y, "font-size": 11, "font-family": "Verdana,sans-serif", fill: color || "#5a5247", "text-anchor": anchor || "start" }, str);
+    return node("text", { x: x, y: y, "font-size": 12.5, "font-family": "Verdana,sans-serif", "font-weight": 600, fill: color || "#3c352d", "text-anchor": anchor || "start" }, str);
   }
   function frame(el, w, h) {
     el.appendChild(node("rect", { x: .5, y: .5, width: w - 1, height: h - 1, rx: 6, fill: "#fdfaf1", stroke: "#5a524455" }));
@@ -42,7 +42,7 @@
      ========================================================= */
   document.querySelectorAll(".label-dot").forEach(function (dot) {
     dot.setAttribute("aria-pressed", "false");
-    dot.setAttribute("aria-label", "Show label: " + dot.dataset.target.replace("lbl-", ""));
+    dot.setAttribute("aria-label", "Show label " + dot.dataset.n + ": " + dot.dataset.target.replace("lbl-", ""));
     dot.addEventListener("click", function () {
       document.querySelectorAll(".label-dot").forEach(function (other) {
         if (other !== dot) { other.setAttribute("aria-pressed", "false"); }
@@ -69,7 +69,7 @@
       /* gridlines at 0 and -60 */
       [-60, 0].forEach(function (v) {
         var y = vMap(v, -70, 10);
-        el.appendChild(poly([[x0, y], [W - 20, y]], "#5a5247", 1, "none", "3 4"));
+        el.appendChild(poly([[x0, y], [W - 20, y]], "#b9ad92", 1, "none", "3 4"));
         el.appendChild(label(x0 - 6, y + 4, v + " mV", "end"));
       });
       var pts = [];
@@ -83,7 +83,7 @@
         var steps = 8;
         for (var s = 0; s <= steps; s++) pts.push([a + (b - a) * s / steps, vMap(-60 * Math.pow(s / steps, 0.35), -70, 10)]);
       }
-      el.appendChild(poly(pts, "#b0472f", 2.5, "none"));
+      el.appendChild(poly(pts, "#a03d27", 3, "none"));
       el.appendChild(label(W / 2 + 20, H - 10, "chart recorder", "middle"));
       /* electrode icon: line entering from the left */
       var startX = x0 - 34, startY = y0 + (y1 - y0) * (inserted ? 0.75 : 0.12);
@@ -148,20 +148,21 @@
       clear(el); frame(el, W, H); marker(el);
       [[0, "0"], [REST, "−60"], [PEAK, "+40"]].forEach(function (pair) {
         var y = V(pair[0]);
-        el.appendChild(poly([[x0, y], [x1, y]], "#5a5247", 1, "none", "3 4"));
+        el.appendChild(poly([[x0, y], [x1, y]], "#b9ad92", 1, "none", "3 4"));
         el.appendChild(label(x0 - 6, y + 4, pair[1], "end"));
       });
       var yt = V(THRESH);
       el.appendChild(poly([[x0, yt], [x1, yt]], "#c8801f", 1.2, "none", "6 4"));
-      el.appendChild(label(x1, yt - 5, "threshold −50 mV", "end", "#a06010"));
+      el.appendChild(label(x1, yt - 5, "threshold −50 mV", "end", "#8d560e"));
       var r = trace(stim);
-      var line = poly(r.pts.map(function (p) { return [p[0], p[1]]; }), "#2f2a24", 2.2, "none");
+      var line = poly(r.pts.map(function (p) { return [p[0], p[1]]; }), "#1d1a16", 2.6, "none");
       if (!reducing) line.style.transition = "none";
       el.appendChild(line);
       /* stimulus marker */
       el.appendChild(poly([[x0 + (x1 - x0) * 2 / 12, y1], [x0 + (x1 - x0) * 2 / 12, y1 - 14]], "#3d5aa9", 2, "none"));
       el.appendChild(label(x0 + (x1 - x0) * 2 / 12 + 4, y1 - 3, "stimulus", "start", "#3d5aa9"));
       el.appendChild(label(x1 - 4, H - 8, "12 ms", "end"));
+      el.appendChild(label(x0 - 44, y0 + 2, "mV", "start"));
     }
     function update() {
       var stim = +slider.value;
@@ -196,7 +197,7 @@
       clear(el); frame(el, W, H);
       [0, REST, PEAK].forEach(function (v) {
         var y = V(v);
-        el.appendChild(poly([[x0, y], [x1, y]], "#5a5247", 1, "none", "3 4"));
+        el.appendChild(poly([[x0, y], [x1, y]], "#b9ad92", 1, "none", "3 4"));
       });
       el.appendChild(label(x0 - 6, V(REST) + 4, "rest", "end"));
       el.appendChild(label(x0 - 6, V(PEAK) + 4, "+40", "end"));
@@ -213,8 +214,9 @@
         }
         pts.push([x0 + (x1 - x0) * t / T, V(v), v]);
       }
-      el.appendChild(poly(pts.map(function (p) { return [p[0], p[1]]; }), "#2f2a24", 2, "none"));
+      el.appendChild(poly(pts.map(function (p) { return [p[0], p[1]]; }), "#1d1a16", 2.6, "none"));
       el.appendChild(label(x1 - 4, H - 6, "100 ms", "end"));
+      el.appendChild(label(x0 - 26, y0 + 2, "mV", "start"));
     }
     function update() {
       var x = +slider.value;
@@ -268,8 +270,8 @@
       clear(el); frame(el, W, H);
       [[0, "0"], [REST, "−60"], [THRESH, "−50"]].forEach(function (pair) {
         var y = V(pair[0]);
-        el.appendChild(poly([[x0, y], [x1, y]], pair[0] === THRESH ? "#c8801f" : "#5a5247", pair[0] === THRESH ? 1.4 : 1, "none", pair[0] === THRESH ? "6 4" : "3 4"));
-        el.appendChild(label(x0 - 6, y + 4, pair[1], "end", pair[0] === THRESH ? "#a06010" : "#5a5247"));
+        el.appendChild(poly([[x0, y], [x1, y]], pair[0] === THRESH ? "#b06f14" : "#b9ad92", pair[0] === THRESH ? 1.4 : 1, "none", pair[0] === THRESH ? "6 4" : "3 4"));
+        el.appendChild(label(x0 - 6, y + 4, pair[1], "end", pair[0] === THRESH ? "#8d560e" : "#5a5247"));
       });
       if (state.ep === 0 && !state.ip) {
         el.appendChild(label((x0 + x1) / 2, (y0 + y1) / 2, "No input — the adding machine is quiet.", "middle", "#8a7f6f"));
@@ -288,7 +290,7 @@
         /* draw the spike (rise + repolarize) at the crossing */
         var xs = x0 + (x1 - x0) * spikedAt / T;
         var sp = [[xs, V(THRESH)], [xs + 2.2, V(PEAKY())], [xs + 4.6, V(REST)]];
-        el.appendChild(poly(sp, "#2f2a24", 2.1, "none"));
+        el.appendChild(poly(sp, "#1d1a16", 2.8, "none"));
         el.appendChild(label(xs + 6, V(PEAKY()) + 4, "ACTION POTENTIAL", "start", "#2f2a24"));
       }
       epTimes(state.ep).forEach(function (t0, i) {
@@ -302,6 +304,7 @@
         el.appendChild(label(xi + 6, y1 - 21, "IPSP", "start", "#b0472f"));
       }
       el.appendChild(label(x1 - 4, H - 8, "40 ms", "end"));
+      el.appendChild(label(x0 - 44, y0 + 2, "mV", "start"));
     }
     function PEAKY() { return 30; }
     function describe() {

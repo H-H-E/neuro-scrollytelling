@@ -99,29 +99,30 @@
     brush.circle(x, y, r, true);
   }
 
-  /* ---------------- HERO: evening field of cells ---------------- */
+  /* ---------------- HERO: an evening field of signaling cells ---------------- */
   function drawHero(p) {
-    p.background(249, 244, 230);
-    /* far watercolor washes */
-    for (var i = 0; i < 6; i++) {
-      blob(p, -330 + i * 130, Math.sin(i * 1.9) * 108, 120, 62, i % 2 ? C.tealWash : C.tan, (i % 3) * 0.12 - 0.12);
-    }
-    /* long sweeping wave strokes */
+    p.background(252, 248, 238);
+    /* three broad watercolor washes — sky, sea, silt */
+    blob(p, -240, -70, 300, 130, C.tealWash, -0.06);
+    blob(p, 180, -110, 260, 120, C.tan, 0.05);
+    blob(p, -40, 150, 360, 110, "#e6d9b8", 0.02);
+    /* two confident charcoal sweeps */
     brush.field("waves");
-    for (var j = 0; j < 5; j++) {
-      brush.set("charcoal", j % 2 ? C.teal : C.sepia, 16 - j * 2);
-      brush.flowLine(-420, -150 + j * 78, 840, 0.07 * (j - 2));
-    }
+    brush.set("charcoal", C.teal, 26);
+    brush.flowLine(-430, -60, 860, 0.04);
+    brush.set("charcoal", C.sepia, 18);
+    brush.flowLine(-430, 40, 860, -0.03);
     brush.noField();
-    /* fine ink field */
-    for (var k = 0; k < 26; k++) {
-      ink([[-420 + k * 32, -190], [-404 + k * 32, Math.sin(k * 1.7) * 70], [-428 + k * 32, 190]], 2.5, C.iron, 1, 0.55);
-    }
-    /* constellation: a few cell bodies connected */
-    var cells = [[-280, -60], [-90, 40], [120, -90], [300, 60]];
+    /* a constellation of four cells, hand-linked */
+    var cells = [[-300, -40], [-70, 70], [150, -80], [330, 50]];
     for (var c = 0; c < cells.length; c++) {
-      blob(p, cells[c][0], cells[c][1], 34, 30, c % 2 ? C.tealWash : C.tan, 0.3 * c);
-      if (c) ink([[cells[c - 1][0], cells[c - 1][1]], [(cells[c - 1][0] + cells[c][0]) / 2, (cells[c - 1][1] + cells[c][1]) / 2 - 30], [cells[c][0], cells[c][1]]], 3, C.iron, 1, 0.4);
+      if (c) ink([[cells[c - 1][0], cells[c - 1][1]], [(cells[c - 1][0] + cells[c][0]) / 2, (cells[c - 1][1] + cells[c][1]) / 2 - 44], [cells[c][0], cells[c][1]]], 4, C.iron, 1, 0.4);
+    }
+    for (var d = 0; d < cells.length; d++) {
+      blob(p, cells[d][0], cells[d][1], 46, 40, d % 2 ? C.tealWash : C.tan, 0.25 * d);
+      /* a spike leaving each cell */
+      var dir = d % 2 ? 1 : -1;
+      ink([[cells[d][0] + 40 * dir, cells[d][1] - 10], [cells[d][0] + 90 * dir, cells[d][1] - 60], [cells[d][0] + 130 * dir, cells[d][1] - 10]], 3.4, d % 2 ? C.teal : C.sepia, 1, 0.3);
     }
   }
 
