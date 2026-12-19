@@ -316,6 +316,53 @@
     });
   }
 
+
+  /* ---------- 5. painted numerals: brush-stroke roman glyphs ---------- */
+  var NCELL = 300;
+  function makeNumeralSheet() {
+    var holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+    document.body.appendChild(holder);
+    var I = function (x) { return [x, 60, x, 240]; };
+    var V = [[30, 60, 120, 240], [120, 240, 210, 60]];
+    var glyphs = [
+      [I(150)],
+      [I(100), I(200)],
+      [I(70), I(150), I(230)],
+      [I(40), V[0], V[1]],
+      V,
+      V.concat([I(250)]),
+      V.concat([I(235), I(275)]),
+      V.concat([I(225), I(255), I(285)])
+    ];
+    paintInto(holder, NCELL * 8, NCELL, 83, function (p) {
+      p.background(246, 239, 224); /* matches folio paper: no seams at 0.16 opacity */
+      for (var g = 0; g < glyphs.length; g++) {
+        var ox = (g - 4) * NCELL;
+        brush.seed(83 + g * 17);
+        for (var st = 0; st < glyphs[g].length; st++) {
+          var q = glyphs[g][st];
+          brush.set("charcoal", "#7a4d26", 30);
+          brush.line(q[0] + ox, q[1], q[2] + ox, q[3]);
+          brush.set("charcoal", "#9a6a3a", 13);
+          brush.line(q[0] + ox + 2, q[1], q[2] + ox + 2, q[3]);
+        }
+      }
+    }, function (ok) {
+      if (!ok) { holder.remove(); return; }
+      var cv = holder.querySelector("canvas");
+      try {
+        var url = cv.toDataURL("image/png");
+        document.documentElement.style.setProperty("--numerals-sheet", "url(" + url + ")");
+        document.querySelectorAll("section.scene[data-num]").forEach(function (sec, i) {
+          sec.classList.add("has-numeral");
+          sec.style.setProperty("--num-pos", -(i * 150) + "px 0px");
+        });
+      } catch (e) { /* keep text numerals */ }
+      holder.remove();
+    });
+  }
+
   /* ---------- wiring ---------- */
   function init() {
     setRules(); /* 2D — always available */
@@ -328,6 +375,7 @@
     var mast = document.querySelector(".masthead");
     if (mast) makeCloth(mast, 31);
     makeInitials();
+    makeNumeralSheet();
     var colo = document.querySelector(".colophon");
     if (colo && "IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (es) {

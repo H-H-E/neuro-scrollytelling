@@ -50,7 +50,10 @@ CLI: `npx vercel --prod` from this directory.
 | `index.html` | All narrative, plates, and interactive demos |
 | `css/style.css` | Paper/pigment design system, layout, focus styles |
 | `js/paint.js` | Painted plates (p5.js instance mode, WEBGL, p5.brush, seeded, lazy) |
-| `js/app.js` | Interactive figures: SVG chart kit + simulators, all native controls |
+| `js/app.js` | Interactive figures: SVG chart kit + simulators, scroll-scrubbed propagation, all native controls |
+| `js/paper.js` | Painted surfaces: page wash, museum cloth, paper tile, illuminated initials, painted numerals |
+| `img/plates/*.webp` | Pre-rendered painted plates (regenerate with `tools/gen-plates.js`) |
+| `tools/` | Plate generator page + Playwright export script |
 | `vendor/p5.min.js` | p5.js 1.11.3 (pinned) |
 | `vendor/p5.brush.js` | p5.brush 1.1.4 (pinned) |
 
@@ -83,6 +86,37 @@ under each canvas and are shown if WebGL/p5 fails, when
 
 All are disclosed in-page as simplified illustrative reconstructions, with
 parameters and reference cases listed next to each demo.
+
+## Regenerating the painted plates
+
+The committed `img/plates/*.webp` are exported from the same seeded brush
+painters used at runtime (deterministic via `brush.seed`). To regenerate:
+
+```bash
+python3 -m http.server 8123          # serve the repo root
+node tools/gen-plates.js             # paints plates, writes img/plates/*.png
+# then convert to WebP:
+python3 - <<'PY'
+from PIL import Image
+import os
+os.chdir('img/plates')
+for f in ['hero.png','neuron.png','integration.png','reflex.png']:
+    Image.open(f).convert('RGB').save(f.replace('.png','.webp'), 'WEBP', quality=82, method=6)
+PY
+```
+
+These serve as instant painted fallbacks: shown while the live canvas paints,
+when WebGL is unavailable, in reading mode, and under `prefers-reduced-motion`.
+
+## Scrollytelling mechanics
+
+- Scroll reveals (IntersectionObserver, no scroll-thread work)
+- Self-drawing ink traces (SVG `stroke-dashoffset`) when charts enter view
+  or when inputs change
+- **Plate III propagation sequence**: a sticky panel where scroll position
+  drives an impulse down the axon; a terminal voltage trace scrubs in sync;
+  a keyboard-accessible slider is the sole control under reduced motion
+- Scroll-tracked chapter rail (roman medallions)
 
 ## Accessibility
 

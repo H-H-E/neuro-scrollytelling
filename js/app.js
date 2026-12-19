@@ -483,6 +483,121 @@
 
 
 
+
+  /* =========================================================
+     PLATE III — scroll-scrubbed spike propagation
+     Scroll (or the keyboard slider) drives an impulse along the
+     axon; the terminal trace shows what a recorder at the far
+     end sees: rest until the impulse arrives, then a full spike.
+     ========================================================= */
+  (function () {
+    var wrap = document.getElementById("propa");
+    if (!wrap) return;
+    var axonSvg = document.getElementById("axonSvg"),
+        axonPath = document.getElementById("axonPath"),
+        impulse = document.getElementById("impulse"),
+        traceSvg = document.getElementById("propaTrace"),
+        stat = document.getElementById("propaTraceStatic"),
+        dyn = document.getElementById("propaTraceDyn"),
+        scrub = document.getElementById("propaScrub"),
+        out = document.getElementById("propa-readout");
+    var reducing = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 900, H = 200, x0 = 56, x1 = W - 24, y0 = 18, y1 = H - 32;
+    var VMAX = 50, VMIN = -75, REST = -60, PEAK = 40;
+    var V = function (v) { return y1 - (v - VMIN) / (VMAX - VMIN) * (y1 - y0); };
+    var ARRIVE = 0.72; /* scroll fraction when the impulse reaches the terminal */
+
+    /* static chart chrome */
+    [0, REST, PEAK].forEach(function (v) {
+      stat.appendChild(poly([[x0, V(v)], [x1, V(v)]], "#b9ad92", 1, "none", "3 4"));
+      stat.appendChild(label(x0 - 6, V(v) + 4, v === 0 ? "0" : (v === REST ? "−60" : "+40"), "end"));
+    });
+    stat.appendChild(label(x0 - 44, y0 + 2, "mV", "start"));
+    stat.appendChild(label(x1 - 4, H - 8, "time at the terminal →", "end"));
+
+    function spikeShape(t) {
+      if (t < 0) return REST;
+      if (t < 0.05) return REST + (PEAK - REST) * (t / 0.05);
+      if (t < 0.16) return PEAK + (REST - 5 - PEAK) * ((t - 0.05) / 0.11);
+      return REST - 5 + 5 * (1 - Math.exp(-(t - 0.16) / 0.25));
+    }
+    function terminalVoltage(p) {
+      /* p: impulse progress 0..1. AP at the terminal spans p in [ARRIVE, ARRIVE + 0.2] */
+      var t = (p - ARRIVE) / 0.2;
+      return spikeShape(t);
+    }
+    var lastMsg = -1;
+    function message(p) {
+      var m;
+      if (p < 0.15) m = 0;
+      else if (p < ARRIVE - 0.05) m = 1;
+      else if (p < ARRIVE + 0.12) m = 2;
+      else if (p < 0.95) m = 3;
+      else m = 4;
+      if (m === lastMsg) return null;
+      lastMsg = m;
+      return [
+        "The impulse sits at the cell body. The membrane at the terminal rests at −60 mV.",
+        "The action potential propagates along the axon without shrinking — like a burning fuse. The terminal still rests at −60 mV.",
+        "The impulse invades the terminal: the membrane depolarizes past threshold and a full action potential fires — all-or-nothing.",
+        "The spike peaks near +40 mV and repolarizes. The voltage change causes transmitter release into the synaptic cleft.",
+        "The impulse has crossed the synapse chemically: vesicles fuse, transmitter reaches receptors, and the next cell is signaled."
+      ][m];
+    }
+    function render(p) {
+      p = Math.max(0, Math.min(1, p));
+      var pt = axonPath.getPointAtLength(p * axonPath.getTotalLength());
+      impulse.setAttribute("transform", "translate(" + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + ")");
+      /* dynamic trace: rest until arrival, then the AP, drawn to current p */
+      clear(dyn);
+      var pts = [], N = 240;
+      for (var i = 0; i <= N; i++) {
+        var pp = ARRIVE + (1 - ARRIVE) * (i / N);
+        if (pp > p) break;
+        pts.push([x0 + (x1 - x0) * (pp - ARRIVE) / (1 - ARRIVE), V(terminalVoltage(pp))]);
+      }
+      if (pts.length < 2) { /* still resting: draw flat rest segment */ }
+      if (pts.length >= 2) dyn.appendChild(poly(pts, "#1d1a16", 2.8, "none"));
+      /* playhead at current p */
+      var px = p <= ARRIVE ? x0 : x0 + (x1 - x0) * (p - ARRIVE) / (1 - ARRIVE);
+      dyn.appendChild(poly([[px, y0], [px, y1]], "#a03d27", 1.6, "none", "5 4"));
+      dyn.appendChild(node("circle", { cx: px, cy: V(terminalVoltage(p)), r: 5, fill: "#a03d27" }));
+      var msg = message(p);
+      if (msg) out.textContent = msg;
+      if (+scrub.value !== Math.round(p * 1000)) scrub.value = Math.round(p * 1000);
+    }
+    /* wiring: scroll drives; slider drives back */
+    var ticking = false;
+    function fromScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var r = wrap.getBoundingClientRect();
+        var vh = innerHeight;
+        var total = r.height - vh;
+        if (total <= 0) { render(0); return; }
+        var p = (-r.top) / total;
+        render(p);
+      });
+    }
+    scrub.addEventListener("input", function () {
+      /* user scrubbed: jump the page so scroll matches (keeps one source of truth) */
+      var r = wrap.getBoundingClientRect();
+      var total = r.height - innerHeight;
+      if (total > 0) window.scrollTo(0, window.scrollY - r.top + (+scrub.value / 1000) * total);
+    });
+    if (reducing) {
+      /* no scroll-driven animation: slider is the sole control, steps are discrete */
+      wrap.classList.add("manual");
+      scrub.addEventListener("input", function () { render(+scrub.value / 1000); });
+      render(0.35);
+    } else {
+      addEventListener("scroll", fromScroll, { passive: true });
+      fromScroll();
+    }
+  })();
+
   /* =========================================================
      SCROLLYTELLING — reveals and self-drawing ink traces
      ========================================================= */

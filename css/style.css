@@ -156,6 +156,7 @@ figure.plate{
 }
 .plate-canvas,.plate-canvas canvas{width:100%!important;height:auto!important;display:block}
 .plate-fallback{display:block;width:100%;height:auto;background:rgba(255,255,255,.6)}
+img.plate-fallback{background:none}
 .plate::after{
   content:attr(data-caption);
   display:block;
@@ -352,3 +353,47 @@ body.reading-mode .hero-plate{display:none}
 }
 .initial:not([style*="background-position"]){display:none}
 .scene-no .initial{display:inline-block}
+
+/* ---------- propagation scrollytelling sequence ---------- */
+.propa{position:relative;height:230vh;margin:2.6rem 0 0;max-width:42rem}
+.propa-sticky{
+  position:sticky;top:4vh;
+  background-color:var(--panel);background-image:var(--paper-tile);background-size:340px;
+  border:1px solid var(--rule);border-top:3px solid var(--oxblood);
+  padding:1.1rem 1.2rem 1rem;
+  box-shadow:0 12px 26px rgba(74,66,55,.12);
+}
+.propa svg{width:100%;height:auto;background-color:#fffdf4;background-image:var(--paper-tile);background-size:280px;border:1px solid rgba(211,197,166,.8);border-radius:2px}
+.propa .demo-label{margin-bottom:.6rem}
+.scrub-label{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:.9rem 0 0;
+  font-family:Verdana,system-ui,sans-serif;font-size:.8rem;color:var(--ink-2)
+}
+.scrub-label input[type=range]{width:13rem}
+.propa.manual{height:auto}
+.propa.manual .propa-sticky{position:static}
+@media (max-width:700px){
+  .propa{height:190vh}
+  .scrub-label input[type=range]{width:100%}
+  .scrub-label{flex-direction:column;align-items:stretch}
+}
+
+/* painted numerals replace the text watermark when the sheet is ready */
+.scene.has-numeral::before{
+  content:"";
+  background-image:var(--numerals-sheet);
+  background-size:1200px 150px;
+  background-repeat:no-repeat;
+  background-position:var(--num-pos,0 0);
+  width:150px;height:150px;
+  font-size:0;
+  color:transparent;
+  opacity:.16;
+}
+
+/* mobile: keep the propagation sequence labels readable (SVG user units scale down ~0.43x) */
+@media (max-width:700px){
+  #axonSvg text{font-size:26px}
+  #propaTrace text{font-size:26px}
+  #axonSvg .demo-label{font-size:15px}
+}
