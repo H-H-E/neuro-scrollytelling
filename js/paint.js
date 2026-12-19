@@ -18,37 +18,46 @@
   style.textContent = ".plate.painted .plate-fallback{display:none}";
   document.head.appendChild(style);
 
+  /* p5.brush keeps ONE active instance at a time, so all paint jobs must
+     run one at a time; a shared global queue serializes them. */
+  function serial(task) {
+    window.__paintQueue = (window.__paintQueue || Promise.resolve()).then(function () {
+      return new Promise(function (resolve) {
+        var finished = false;
+        var done = function () { if (!finished) { finished = true; resolve(); } };
+        try { task(done); } catch (err) { done(); }
+      });
+    });
+    return window.__paintQueue;
+  }
+
   function makePlate(container, w, h, seed, drawFn) {
     var host = container.querySelector(".plate-canvas") || container;
-    var sketch = function (p) {
-      if (window.brush && brush.instance) brush.instance(p);
-      p.setup = function () {
-        p.createCanvas(w, h, p.WEBGL);
-        p.noLoop();
-        if (!window.brush || !brush.load) {
-          container.classList.add("paint-failed");
-          return;
-        }
-        try {
-          brush.load();
-        } catch (err) {
-          container.classList.add("paint-failed");
-          return;
-        }
-        brush.seed(seed);
-        try {
-          drawFn(p);
-          container.classList.add("painted");
-        } catch (err) {
-          container.classList.add("paint-failed");
-        }
+    serial(function (done) {
+      var sketch = function (p) {
+        if (window.brush && brush.instance) brush.instance(p);
+        p.setup = function () {
+          try {
+            p.createCanvas(w, h, p.WEBGL);
+            p.noLoop();
+            if (!window.brush || !brush.load) throw new Error("brush missing");
+            brush.load();
+            brush.seed(seed);
+            drawFn(p);
+            container.classList.add("painted");
+          } catch (err) {
+            container.classList.add("paint-failed");
+          }
+          done();
+        };
       };
-    };
-    try {
-      new p5(sketch, host);
-    } catch (err) {
-      container.classList.add("paint-failed");
-    }
+      try {
+        new p5(sketch, host);
+      } catch (err) {
+        container.classList.add("paint-failed");
+        done();
+      }
+    });
   }
 
   var C = {

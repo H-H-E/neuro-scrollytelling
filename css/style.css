@@ -261,6 +261,56 @@ details.aside p{font-size:.95rem}
 }
 .colophon a{color:var(--gold)}
 
+/* ============================================================
+   PAINTED SURFACES (produced by js/paper.js at runtime)
+   --paper-tile   : seamless watercolor paper for panels
+   --ink-rule     : hand-drawn ink rule for headings
+   --gold-rule    : hand-drawn gold rule for cloth labels
+   ============================================================ */
+.page-wash{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.page-wash canvas{width:100%;height:100%;display:block}
+.cloth-host{position:relative}
+.cloth-paint{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.cloth-paint canvas{width:100%!important;height:100%!important;display:block;object-fit:cover}
+.masthead .kicker,.masthead h1,.masthead .dek,.masthead nav,.masthead .hero-plate{z-index:1}
+.colophon{position:relative}
+.colophon > p{position:relative;z-index:1}
+
+/* panels eat the painted paper tile */
+.demo{background-color:var(--panel);background-image:var(--paper-tile);background-size:340px}
+details.aside{background-color:rgba(138,90,43,.06);background-image:var(--paper-tile);background-size:340px}
+.label-text{background-color:var(--panel);background-image:var(--paper-tile);background-size:340px}
+.motifs figure{background-color:var(--panel);background-image:var(--paper-tile);background-size:340px}
+.demo svg{background-color:#fffdf4;background-image:var(--paper-tile);background-size:280px}
+
+/* hand-drawn rules */
+h2{position:relative}
+h2::after{
+  content:"";display:block;height:12px;margin-top:.4rem;
+  background-image:var(--ink-rule);background-repeat:no-repeat;
+  background-size:100% 12px;max-width:26ch;
+}
+.scene-no::after{background:transparent;height:12px;background-image:var(--ink-rule);background-size:100% 12px}
+.kicker::before,.kicker::after{background:transparent;height:10px;background-image:var(--gold-rule);background-size:100% 10px}
+.demo-label::after{background:transparent;height:10px;background-image:var(--ink-rule);background-size:100% 10px}
+
+/* hand-drawn buttons and pills */
+.btn{border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;background-color:var(--cream);background-image:var(--paper-tile);background-size:260px}
+.btn[aria-pressed="true"]{background-image:none}
+.masthead nav a{border-radius:225px 12px 255px 15px / 15px 255px 12px 225px}
+.rail a{border-radius:48% 52% 55% 45% / 52% 47% 53% 48%;background-color:rgba(246,239,224,.88);background-image:var(--paper-tile);background-size:60px}
+.rail a.active{background-image:none}
+.label-dot{border-radius:47% 53% 51% 49% / 53% 48% 52% 47%}
+
+/* plates: painted mat too */
+figure.plate{background-color:var(--cloth-2)}
+figure.plate .plate-canvas{background:transparent}
+
+/* slightly hand-set headings */
+h2{transform:rotate(-.25deg)}
+h1{transform:rotate(-.35deg)}
+.scene-no,.demo-label{transform:rotate(-.4deg)}
+
 /* reading controls */
 .reading-controls{position:fixed;bottom:1rem;right:1rem;z-index:40}
 #readingModeBtn[aria-pressed="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
