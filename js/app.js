@@ -477,6 +477,23 @@
     if (reducing) { /* static figures already draw in one pass; nothing to pause */ }
   })();
 
+
+  /* ---------- chapter rail active tracking ---------- */
+  (function () {
+    var links = document.querySelectorAll(".rail a[data-scene]");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var link = document.querySelector('.rail a[data-scene="' + e.target.id + '"]');
+        if (link && e.isIntersecting) {
+          links.forEach(function (l) { l.classList.remove("active"); });
+          link.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    document.querySelectorAll("section.scene[id]").forEach(function (sec) { io.observe(sec); });
+  })();
+
   /* Stop animated timers when their scene leaves view */
   document.addEventListener("visibilitychange", function () { /* page hidden */ });
 
