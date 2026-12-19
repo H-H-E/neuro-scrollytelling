@@ -311,6 +311,17 @@ h2{transform:rotate(-.25deg)}
 h1{transform:rotate(-.35deg)}
 .scene-no,.demo-label{transform:rotate(-.4deg)}
 
+/* ---------- scroll reveals ---------- */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+.reveal.revealed{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ---------- performance ---------- */
+.scene{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.demo,.plate,.motifs figure{contain:content}
+.page-wash,.cloth-paint{contain:strict}
+.hero-plate canvas,.plate canvas{transform:translateZ(0)}
+
 /* reading controls */
 .reading-controls{position:fixed;bottom:1rem;right:1rem;z-index:40}
 #readingModeBtn[aria-pressed="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
@@ -328,3 +339,16 @@ body.reading-mode .hero-plate{display:none}
   .masthead{padding-top:4rem}
 }
 @media (prefers-contrast:more){:root{--rule:#8d8172}}
+
+/* illuminated initials (painted sprite sheet) */
+.initial{
+  display:none;width:44px;height:44px;flex:0 0 44px;
+  background-image:var(--initials-sheet);
+  background-size:352px 44px;
+  background-repeat:no-repeat;
+  border-radius:50%;
+  box-shadow:0 2px 6px rgba(74,66,55,.25);
+  transform:rotate(-3deg);
+}
+.initial:not([style*="background-position"]){display:none}
+.scene-no .initial{display:inline-block}

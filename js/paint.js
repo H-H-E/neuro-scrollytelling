@@ -31,8 +31,16 @@
     return window.__paintQueue;
   }
 
+  function webglOK() {
+    try {
+      var t = document.createElement("canvas");
+      return !!(t.getContext("webgl2") || t.getContext("webgl"));
+    } catch (err) { return false; }
+  }
+
   function makePlate(container, w, h, seed, drawFn) {
     var host = container.querySelector(".plate-canvas") || container;
+    if (!webglOK()) { container.classList.add("paint-failed"); return; }
     serial(function (done) {
       var sketch = function (p) {
         if (window.brush && brush.instance) brush.instance(p);

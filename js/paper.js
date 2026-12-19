@@ -60,8 +60,15 @@
     return window.__paintQueue;
   }
 
+  function webglOK() {
+    try {
+      var t = document.createElement("canvas");
+      return !!(t.getContext("webgl2") || t.getContext("webgl"));
+    } catch (err) { return false; }
+  }
+
   function paintInto(host, w, h, seed, drawFn, cb) {
-    if (!window.p5 || !window.brush) { if (cb) cb(false); return; }
+    if (!window.p5 || !window.brush || !webglOK()) { if (cb) cb(false); return; }
     serial(function (done) {
       var sketch = function (p) {
         if (brush.instance) brush.instance(p);
@@ -209,6 +216,106 @@
     }, cb);
   }
 
+
+  /* ---------- 4. illuminated initials: one sheet, eight vignettes ---------- */
+  var CELL = 220;
+  function makeInitials() {
+    var holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+    document.body.appendChild(holder);
+    var vignettes = [
+      /* I  — the neuron */
+      function (p, ox) {
+        blob(p, ox + 110, 110, 62, 54, "#e8b98a", 62, 0.05);
+        ink(p, ox, [[52, 92], [86, 62], [104, 40]], "#7a4d26", 5);
+        ink(p, ox, [[54, 128], [92, 150], [120, 172]], "#7a4d26", 5);
+        ink(p, ox, [[170, 108], [206, 96], [238, 104]], "#7a4d26", 6);
+        blob(p, ox + 178, 168, 40, 30, "#bcd8d2", 46, -0.3);
+      },
+      /* II — the electrode */
+      function (p, ox) {
+        ink(p, ox, [[70, 20], [96, 70], [96, 118]], "#3c352d", 6);
+        blob(p, ox + 104, 140, 58, 46, "#e8b98a", 58, 0);
+        ink(p, ox, [[140, 190], [168, 176], [196, 184]], "#7c2d1e", 5);
+      },
+      /* III — the spike */
+      function (p, ox) {
+        ink(p, ox, [[40, 150], [90, 148], [108, 60], [124, 40], [140, 62], [156, 120], [190, 148]], "#1f5a50", 8);
+        ink(p, ox, [[36, 152], [196, 152]], "#7c2d1e", 4);
+      },
+      /* IV — go and stop */
+      function (p, ox) {
+        blob(p, ox + 74, 88, 42, 40, "#cfe0c3", 55, 0.1);
+        blob(p, ox + 146, 132, 40, 36, "#eecdc3", 55, -0.1);
+        blob(p, ox + 112, 156, 52, 44, "#bcd8d2", 50, 0.15);
+        ink(p, ox, [[74, 90], [104, 122], [118, 150]], "#3d6a36", 5);
+        ink(p, ox, [[146, 134], [126, 152], [116, 158]], "#a03d27", 5);
+      },
+      /* V  — the motif triangle */
+      function (p, ox) {
+        ink(p, ox, [[70, 70], [150, 60]], "#3c352d", 5);
+        ink(p, ox, [[150, 60], [120, 140]], "#3c352d", 5);
+        ink(p, ox, [[120, 140], [70, 70]], "#3c352d", 5);
+        blob(p, ox + 70, 70, 22, 20, "#e8b98a", 60, 0);
+        blob(p, ox + 150, 60, 22, 20, "#bcd8d2", 60, 0);
+        blob(p, ox + 120, 140, 22, 20, "#cfe0c3", 60, 0);
+      },
+      /* VI — the knee */
+      function (p, ox) {
+        ink(p, ox, [[52, 150], [110, 104], [170, 116]], "#7a4d26", 9);
+        ink(p, ox, [[170, 116], [196, 170], [190, 210]], "#7a4d26", 7);
+        blob(p, ox + 170, 116, 12, 11, "#c8801f", 85, 0);
+        ink(p, ox, [[92, 56], [140, 78]], "#3c352d", 6);
+        blob(p, ox + 156, 88, 26, 18, "#d9d2c4", 70, 0.4);
+      },
+      /* VII — the bands */
+      function (p, ox) {
+        blob(p, ox + 60, 110, 44, 88, "#5a5244", 60, 0);
+        blob(p, ox + 160, 110, 44, 88, "#efe8d6", 80, 0);
+        ink(p, ox, [[108, 60], [112, 160]], "#7c2d1e", 6);
+        ink(p, ox, [[36, 118], [188, 118]], "#1f5a50", 4);
+      },
+      /* VIII — the loop */
+      function (p, ox) {
+        ink(p, ox, [[70, 160], [60, 100], [90, 62], [140, 58], [172, 92], [166, 140], [122, 166], [82, 150]], "#7c2d1e", 7);
+        blob(p, ox + 112, 110, 34, 32, "#e8d9b0", 55, 0.2);
+        blob(p, ox + 118, 112, 12, 11, "#c8801f", 80, 0);
+      }
+    ];
+    function ink(p, ox, pts, color, w) {
+      brush.set("rotring", color, w);
+      brush.spline(pts.map(function (q) { return [q[0] + ox, q[1]]; }), 0.45);
+    }
+    /* note: ink() shifts each vignette's x by its cell offset via ox below */
+    paintInto(holder, CELL * 8, CELL, 67, function (p) {
+      p.background(251, 246, 234);
+      for (var v = 0; v < vignettes.length; v++) {
+        /* centered coords: cell v spans x in [(v-4)*CELL, (v-3)*CELL] */
+        var ox = (v - 4) * CELL;
+        brush.seed(67 + v * 13);
+        vignettes[v](p, ox);
+      }
+    }, function (ok) {
+      if (!ok) { holder.remove(); return; }
+      var cv = holder.querySelector("canvas");
+      try {
+        var url = cv.toDataURL("image/png");
+        document.documentElement.style.setProperty("--initials-sheet", "url(" + url + ")");
+        document.querySelectorAll("section.scene[data-num]").forEach(function (sec, i) {
+          var no = sec.querySelector(".scene-no");
+          if (!no) return;
+          var sp = document.createElement("span");
+          sp.className = "initial";
+          sp.setAttribute("aria-hidden", "true");
+          /* slice: sheet is 8 cells wide; background-size 8*44px */
+          sp.style.backgroundPosition = -(i * 44) + "px 0px";
+          no.insertBefore(sp, no.firstChild);
+        });
+      } catch (e) { /* ignore */ }
+      holder.remove();
+    });
+  }
+
   /* ---------- wiring ---------- */
   function init() {
     setRules(); /* 2D — always available */
@@ -220,6 +327,7 @@
     makePaperTile();
     var mast = document.querySelector(".masthead");
     if (mast) makeCloth(mast, 31);
+    makeInitials();
     var colo = document.querySelector(".colophon");
     if (colo && "IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (es) {

@@ -98,6 +98,7 @@
         ? "Electrode inside the cell: the recorder deflects to −60 mV — the resting potential, inside negative."
         : "Electrode outside the cell: the recorder shows 0 mV.";
       draw(inserted);
+      if (window.__inkDrawIn) window.__inkDrawIn(el, 700);
     }
     btn.addEventListener("click", function () {
       setState(btn.getAttribute("aria-pressed") !== "true");
@@ -174,6 +175,7 @@
           ? "Stimulus " + stim + " mV: depolarization to " + r.peak + " mV, past threshold — an all-or-nothing action potential fires, peaking near +40 mV before rapid repolarization."
           : "Stimulus " + stim + " mV: depolarization to " + r.peak + " mV. Below threshold: no action potential — the deflection decays back to rest.");
       draw(stim);
+      if (window.__inkDrawIn) window.__inkDrawIn(el, 700);
     }
     slider.addEventListener("input", update);
     update();
@@ -222,6 +224,7 @@
       var x = +slider.value;
       sOut.textContent = "×" + x;
       draw(x);
+      if (window.__inkDrawIn) window.__inkDrawIn(el, 700);
       var perSec = x * 10;
       out.textContent = "Intensity ×" + x + ": " + x + " identical spike" + (x > 1 ? "s" : "") + " in 100 ms (" + perSec + "/s). Stronger stimuli mean a higher spike rate — never a taller spike (pulse frequency modulation).";
     }
@@ -321,6 +324,7 @@
       rBtn.setAttribute("aria-pressed", String(state.ip));
       out.textContent = describe();
       draw();
+      if (window.__inkDrawIn) window.__inkDrawIn(el, 700);
     }
     gBtn.addEventListener("click", function () { state.ep = (state.ep + 1) % 4; refresh(); });
     rBtn.addEventListener("click", function () { state.ip = !state.ip; refresh(); });
@@ -477,6 +481,75 @@
     if (reducing) { /* static figures already draw in one pass; nothing to pause */ }
   })();
 
+
+
+  /* =========================================================
+     SCROLLYTELLING — reveals and self-drawing ink traces
+     ========================================================= */
+  (function () {
+    var reducing = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* 1. settle-in reveals */
+    var revealEls = document.querySelectorAll(
+      ".scene .prose > *, .demo, .plate, .motifs figure, details.aside, .label-texts"
+    );
+    revealEls.forEach(function (el) { el.classList.add("reveal"); });
+    if (reducing || !("IntersectionObserver" in window)) {
+      revealEls.forEach(function (el) { el.classList.add("revealed"); });
+    } else {
+      var rio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add("revealed");
+            rio.unobserve(e.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+      revealEls.forEach(function (el) { rio.observe(el); });
+    }
+
+    /* 2. self-drawing ink traces: main data paths draw themselves.
+       Implemented with stroke-dasharray/dashoffset, scrubbed by
+       IntersectionObserver progress (cheap transform-free paint). */
+    function tracePaths(el) {
+      /* only the ink data traces self-draw; gridlines keep their dashed look */
+      return el.querySelectorAll("path[stroke='#1d1a16'], path[stroke='#a03d27'], path[stroke='#2f2a24']");
+    }
+    function prepPath(pth) {
+      try {
+        var len = pth.getTotalLength();
+        pth.style.transition = "none";
+        pth.style.strokeDasharray = len;
+        pth.style.strokeDashoffset = len;
+        pth.dataset.drawLen = len;
+      } catch (err) { pth.style.strokeDasharray = "none"; }
+    }
+    function drawIn(el, ms) {
+      if (reducing) return;
+      var paths = tracePaths(el);
+      paths.forEach(prepPath);
+      /* two rAFs: dash state committed, then animate to 0 */
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          paths.forEach(function (pth) {
+            pth.style.transition = "stroke-dashoffset " + (ms || 1100) + "ms ease-out";
+            pth.style.strokeDashoffset = "0";
+          });
+        });
+      });
+    }
+    window.__inkDrawIn = drawIn;
+    if (!reducing && "IntersectionObserver" in window) {
+      var pio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          drawIn(e.target, 1400);
+          pio.unobserve(e.target);
+        });
+      }, { threshold: 0.35 });
+      document.querySelectorAll(".demo svg").forEach(function (sv) { pio.observe(sv); });
+    }
+  })();
 
   /* ---------- chapter rail active tracking ---------- */
   (function () {
